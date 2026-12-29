@@ -9,8 +9,95 @@
 </head>
 <body>
   <main>
-    <time id="today"></time>
-    <h1>Прогноз погоды</h1>
+    <header class="page-header">
+      <time id="today"></time>
+      <h1>Прогноз погоды</h1>
+      <button id="refresh" type="button" disabled>Обновить</button>
+    </header>
+
+    <section class="locations" aria-label="Мои города">
+      <label for="location">Место</label>
+      <select id="location" disabled>
+        <option>Санкт-Петербург</option>
+      </select>
+
+      <details id="add-city">
+        <summary>Добавить город</summary>
+        <form id="city-form">
+          <label for="city">Название города</label>
+          <input id="city" name="city" type="search" list="suggestions"
+                 placeholder="Например, Казань" autocomplete="off"
+                 aria-describedby="city-error" required>
+          <datalist id="suggestions">
+            <option value="Москва"></option>
+            <option value="Казань"></option>
+            <option value="Екатеринбург"></option>
+          </datalist>
+          <button type="submit" disabled>Добавить</button>
+          <p id="city-error" role="alert" hidden></p>
+        </form>
+      </details>
+    </section>
+
+    <p id="status" role="status"></p>
+    <p id="weather-error" role="alert" hidden></p>
+
+    <section id="weather" aria-labelledby="city-name">
+      <div class="overview">
+        <img class="city-photo" src="images/petersburg.jpg" alt="">
+        <h2 id="city-name">Санкт-Петербург</h2>
+        <p class="current">
+          <strong id="temperature">−3 °C</strong>
+          <span id="condition">Небольшой снег</span>
+        </p>
+      </div>
+      <dl class="details">
+        <div>
+          <dt>Ощущается как</dt>
+          <dd id="feels-like">−7 °C</dd>
+        </div>
+        <div>
+          <dt>Влажность</dt>
+          <dd id="humidity">86 %</dd>
+        </div>
+        <div>
+          <dt>Ветер</dt>
+          <dd id="wind">4 м/с</dd>
+        </div>
+      </dl>
+
+      <table class="forecast">
+        <caption>Прогноз на три дня</caption>
+        <thead>
+          <tr>
+            <th scope="col">День</th>
+            <th scope="col">Погода</th>
+            <th scope="col">Мин.</th>
+            <th scope="col">Макс.</th>
+          </tr>
+        </thead>
+        <tbody id="forecast-days">
+          <tr>
+            <th scope="row">Сегодня</th>
+            <td class="snow">Снег</td>
+            <td>−5 °C</td>
+            <td>−2 °C</td>
+          </tr>
+          <tr>
+            <th scope="row">Завтра</th>
+            <td class="clouds">Облачно</td>
+            <td>−6 °C</td>
+            <td>−3 °C</td>
+          </tr>
+          <tr>
+            <th scope="row">Послезавтра</th>
+            <td class="sun">Ясно</td>
+            <td>−9 °C</td>
+            <td>−4 °C</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
   </main>
 </body>
 </html>

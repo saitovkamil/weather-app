@@ -42,27 +42,27 @@
     <p id="status" role="status"></p>
     <p id="weather-error" role="alert" hidden></p>
 
-    <section id="weather" aria-labelledby="city-name">
+    <section hidden id="weather" aria-labelledby="city-name">
       <div class="overview">
         <img class="city-photo" src="images/petersburg.jpg" alt="">
-        <h2 id="city-name">Санкт-Петербург</h2>
+        <h2 id="city-name"></h2>
         <p class="current">
-          <strong id="temperature">−3 °C</strong>
-          <span id="condition">Небольшой снег</span>
+          <strong id="temperature"></strong>
+          <span id="condition"></span>
         </p>
       </div>
       <dl class="details">
         <div>
           <dt>Ощущается как</dt>
-          <dd id="feels-like">−7 °C</dd>
+          <dd id="feels-like"></dd>
         </div>
         <div>
           <dt>Влажность</dt>
-          <dd id="humidity">86 %</dd>
+          <dd id="humidity"></dd>
         </div>
         <div>
           <dt>Ветер</dt>
-          <dd id="wind">4 м/с</dd>
+          <dd id="wind"></dd>
         </div>
       </dl>
 
@@ -79,24 +79,25 @@
         <tbody id="forecast-days">
           <tr>
             <th scope="row">Сегодня</th>
-            <td class="snow">Снег</td>
-            <td>−5 °C</td>
-            <td>−2 °C</td>
+            <td></td>
+            <td></td>
+            <td></td>
           </tr>
           <tr>
             <th scope="row">Завтра</th>
-            <td class="clouds">Облачно</td>
-            <td>−6 °C</td>
-            <td>−3 °C</td>
+            <td></td>
+            <td></td>
+            <td></td>
           </tr>
           <tr>
             <th scope="row">Послезавтра</th>
-            <td class="sun">Ясно</td>
-            <td>−9 °C</td>
-            <td>−4 °C</td>
+            <td></td>
+            <td></td>
+            <td></td>
           </tr>
         </tbody>
       </table>
+      <small>Данные о погоде предоставлены <a href="https://open-meteo.com/">Open-Meteo</a></small>
     </section>
   </main>
 </body>

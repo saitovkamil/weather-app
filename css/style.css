@@ -317,3 +317,16 @@ tbody tr:last-child > * { padding-bottom: 17px; }
   #city-form { grid-template-columns: 1fr; }
   #city-form button { justify-content: center; }
 }
+
+#weather[hidden], .forecast td.unknown::before { display: none; }
+#weather small { margin-top: 12px; color: var(--muted); text-align: center; }
+#weather a { color: var(--blue); }
+.forecast td:first-of-type { overflow-wrap: anywhere; }
+.forecast td.rain::before, .forecast td.storm::before {
+  background: none;
+  text-align: center;
+  font-size: 18px;
+  line-height: var(--size);
+}
+.forecast td.rain::before { content: "🌧️"; }
+.forecast td.storm::before { content: "⛈️"; }

@@ -128,6 +128,7 @@ function choosePlace(place) {
   let index = places.indexOf(place);
   if (index === -1) index = addPlace(place);
   locationSelect.value = String(index);
+  savePlaces(place);
   cancelSearch();
   picker.open = false;
   cityError.hidden = true;
@@ -138,6 +139,7 @@ function choosePlace(place) {
 
 const locationSelect = document.querySelector('#location');
 const places = [];
+const storageKey = 'weather-app.places.v1';
 let timer;
 let searchId = 0;
 
@@ -149,6 +151,40 @@ function addPlace(place) {
 
 cities.forEach(addPlace);
 locationSelect.addEventListener('change', () => choosePlace(places[locationSelect.value]));
+
+function placeKey(place) {
+  return place.local ? 'local' : place.latitude + ',' + place.longitude;
+}
+
+function savePlaces(selected) {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify({
+      added: places.slice(cities.length),
+      selected: placeKey(selected)
+    }));
+  } catch {
+    // При отключённом хранилище выбор доступен до закрытия страницы.
+  }
+}
+
+function restorePlaces() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(storageKey));
+    if (!Array.isArray(saved?.added)) return;
+    for (const item of saved.added) {
+      if (!item || typeof item.name !== 'string' || !item.name.trim() ||
+          !Number.isFinite(item.latitude) || Math.abs(item.latitude) > 90 ||
+          !Number.isFinite(item.longitude) || Math.abs(item.longitude) > 180) continue;
+
+      const { name, latitude, longitude, id, label, local } = item;
+      const place = { name, latitude, longitude, id, label, local: local === true };
+      if (!places.some(p => placeKey(p) === placeKey(place))) addPlace(place);
+    }
+    return places.find(p => placeKey(p) === saved.selected);
+  } catch {
+    return undefined;
+  }
+}
 
 function cancelSearch() {
   clearTimeout(timer);
@@ -248,4 +284,6 @@ function locate() {
 }
 
 refresh.addEventListener('click', loadWeather);
-locate();
+const lastPlace = restorePlaces();
+if (lastPlace) choosePlace(lastPlace);
+else locate();

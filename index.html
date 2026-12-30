@@ -17,19 +17,19 @@
 
     <section class="locations" aria-label="Мои города">
       <label for="location">Место</label>
-      <select id="location" disabled>
-        <option>Город не выбран</option>
+      <select id="location">
+        <option value="" disabled selected>Выберите город</option>
       </select>
 
       <details id="add-city">
-        <summary>Выбрать город</summary>
+        <summary>Добавить город</summary>
         <form id="city-form">
           <label for="city">Название города</label>
-          <input id="city" name="city" type="search" list="suggestions"
+          <input id="city" name="city" type="search"
                  placeholder="Например, Казань" autocomplete="off"
                  aria-describedby="city-error" required>
-          <datalist id="suggestions"></datalist>
           <button type="submit">Показать</button>
+          <div id="suggestions"></div>
           <p id="city-error" role="alert" hidden></p>
         </form>
       </details>

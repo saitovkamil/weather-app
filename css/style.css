@@ -173,9 +173,9 @@ details[open] summary::before { transform: rotate(45deg); }
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #192b69;
+  background: linear-gradient(115deg, #fff, #eff7ff 42%, #c7dff5);
   border-radius: var(--radius) var(--radius) 0 0;
-  color: white;
+  color: #172945;
   padding: 30px clamp(24px, 4vw, 42px) 34px;
 }
 
@@ -189,7 +189,7 @@ details[open] summary::before { transform: rotate(45deg); }
   height: 100%;
   object-fit: cover;
   object-position: center top;
-  mask-image: linear-gradient(90deg, transparent, black 29%);
+  mask-image: linear-gradient(90deg, transparent, black 36%);
 }
 
 h2 {
@@ -333,18 +333,34 @@ tbody tr:last-child > * { padding-bottom: 17px; }
 
 .locations:has(details[open]) {
   grid-column: 1 / -1;
-  display: block;
+  flex-wrap: wrap;
 }
-.locations:has(details[open])::before { display: none; }
-.locations:has(details[open]) select { display: none; }
-#add-city[open] summary { width: fit-content; font-size: 15px; gap: 8px; }
+.locations:has(details[open])::before { top: 12px; }
+#location { max-width: min(320px, 100% - 60px); cursor: pointer; }
+#add-city[open] { display: contents; }
+#add-city[open]::details-content { width: 100%; }
 #add-city[open] #city-form {
   position: static;
-  margin-top: 8px;
+  width: min(100%, 520px);
   box-shadow: var(--shadow);
 }
-@media (max-width: 760px) {
-  #location { max-width: calc(100% - 60px); }
+#suggestions { grid-column: 1 / -1; max-height: 220px; overflow-y: auto; }
+#suggestions:empty { display: none; }
+#suggestions button {
+  width: 100%;
+  background: white;
+  color: inherit;
+  border: 0;
+  border-radius: 6px;
+  font-weight: 400;
+  text-align: left;
+}
+#suggestions button:hover, #suggestions button:focus { background: #eaf3ff; }
+.overview:has(.city-photo[hidden]) {
+  background: radial-gradient(ellipse at bottom right, #d1e6fa, #f8fcff 75%);
+}
+@media (min-width: 561px) {
+  .overview h2, .current { max-width: 43%; }
 }
 
 .city-photo { object-position: center 42%; }
@@ -357,5 +373,5 @@ tbody tr:last-child > * { padding-bottom: 17px; }
 
 @media (max-width: 560px) {
   .overview:has(.city-photo[hidden]) { padding-top: 24px; }
-  .city-photo { mask-image: linear-gradient(black 23%, #0003 55%, transparent); }
+  .city-photo { mask-image: linear-gradient(black 20%, #0002 46%, transparent 68%); }
 }

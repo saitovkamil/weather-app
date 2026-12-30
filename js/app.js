@@ -111,7 +111,7 @@ async function loadWeather() {
 
 function updatePhoto(place) {
   const photo = document.querySelector('#city-photo');
-  const nearby = cities.find(item => {
+  const nearby = place.local && cities.find(item => {
     const dy = (item.latitude - place.latitude) * 111;
     const dx = (item.longitude - place.longitude) * 111 * Math.cos(place.latitude * Math.PI / 180);
     return Math.hypot(dx, dy) < 25;
@@ -125,7 +125,10 @@ function updatePhoto(place) {
 function choosePlace(place) {
   city = { ...place };
   updatePhoto(city);
-  document.querySelector('#location').options[0].textContent = city.name;
+  let index = places.indexOf(place);
+  if (index === -1) index = addPlace(place);
+  locationSelect.value = String(index);
+  cancelSearch();
   picker.open = false;
   cityError.hidden = true;
   input.value = '';
@@ -133,24 +136,89 @@ function choosePlace(place) {
   loadWeather();
 }
 
-for (const place of cities) {
-  suggestions.append(new Option(place.name, place.name));
+const locationSelect = document.querySelector('#location');
+const places = [];
+let timer;
+let searchId = 0;
+
+function addPlace(place) {
+  const index = places.push(place) - 1;
+  locationSelect.add(new Option(place.label || place.name, String(index)));
+  return index;
+}
+
+cities.forEach(addPlace);
+locationSelect.addEventListener('change', () => choosePlace(places[locationSelect.value]));
+
+function cancelSearch() {
+  clearTimeout(timer);
+  searchId++;
+  suggestions.replaceChildren();
+  cityError.hidden = true;
+}
+
+function searchError(message) {
+  cityError.textContent = message;
+  cityError.hidden = false;
+}
+
+function showSuggestions(matches) {
+  suggestions.replaceChildren();
+  for (const place of matches) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = place.label || place.name;
+    button.addEventListener('click', () => choosePlace(place));
+    suggestions.append(button);
+  }
+}
+
+async function searchCities(submit) {
+  cancelSearch();
+  const id = searchId;
+  const query = input.value.trim().toLowerCase();
+  const known = places.filter(p => !p.local && p.name.toLowerCase().startsWith(query));
+  const exact = known.filter(p => p.name.toLowerCase() === query);
+  if (submit && exact.length === 1) return choosePlace(exact[0]);
+  showSuggestions(known);
+  if (query.length < 2) {
+    if (submit) searchError('Введите хотя бы две буквы.');
+    return;
+  }
+  try {
+    const params = new URLSearchParams({ name: query, language: 'ru', count: 10 });
+    const response = await fetch('https://geocoding-api.open-meteo.com/v1/search?' + params,
+      { signal: AbortSignal.timeout(8000) });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+    const data = await response.json();
+    if (id !== searchId) return;
+    const matches = [...known];
+    for (const item of data.results || []) {
+      if (!item.feature_code?.startsWith('PPL')) continue;
+      const { name, latitude, longitude, admin1, country } = item;
+      if (matches.some(p => p.id === item.id || (p.name === name &&
+          Math.abs(p.latitude - latitude) < 0.1 && Math.abs(p.longitude - longitude) < 0.1))) continue;
+      matches.push({ id: item.id, name, latitude, longitude,
+        label: [...new Set([name, admin1, country].filter(Boolean))].join(', ') });
+    }
+    const found = matches.filter(p => p.name.toLowerCase() === query);
+    if (submit && found.length === 1) return choosePlace(found[0]);
+    showSuggestions(matches);
+    if (!matches.length) searchError('Город не найден. Проверьте название.');
+    else if (submit) searchError('Выберите город из списка ниже.');
+  } catch {
+    if (id === searchId) searchError('Поиск недоступен. Выберите город из списка или повторите позже.');
+  }
 }
 
 input.addEventListener('input', () => {
-  cityError.hidden = true;
+  cancelSearch();
+  if (input.value.trim()) timer = setTimeout(() => searchCities(false), 300);
 });
 
 form.addEventListener('submit', event => {
   event.preventDefault();
-  const name = input.value.trim().toLowerCase();
-  const place = cities.find(item => item.name.toLowerCase() === name);
-  if (!place) {
-    cityError.textContent = 'Выберите город из списка подсказок.';
-    cityError.hidden = false;
-    return;
-  }
-  choosePlace(place);
+  searchCities(true);
 });
 
 function manualEntry() {
@@ -165,11 +233,17 @@ function locate() {
   statusText.textContent = 'Определяем местоположение…';
   navigator.geolocation.getCurrentPosition(({ coords }) => {
     if (city) return;
-    choosePlace({
-      name: 'Текущее местоположение',
+    const currentPlace = {
+      name: 'Текущее местоположение', local: true,
       latitude: Number(coords.latitude.toFixed(2)),
       longitude: Number(coords.longitude.toFixed(2))
-    });
+    };
+    if (input.value.trim()) {
+      addPlace(currentPlace);
+      statusText.textContent = 'Местоположение доступно в списке.';
+    } else {
+      choosePlace(currentPlace);
+    }
   }, manualEntry, { timeout: 10000 });
 }
 

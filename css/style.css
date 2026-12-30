@@ -330,3 +330,32 @@ tbody tr:last-child > * { padding-bottom: 17px; }
 }
 .forecast td.rain::before { content: "🌧️"; }
 .forecast td.storm::before { content: "⛈️"; }
+
+.locations:has(details[open]) {
+  grid-column: 1 / -1;
+  display: block;
+}
+.locations:has(details[open])::before { display: none; }
+.locations:has(details[open]) select { display: none; }
+#add-city[open] summary { width: fit-content; font-size: 15px; gap: 8px; }
+#add-city[open] #city-form {
+  position: static;
+  margin-top: 8px;
+  box-shadow: var(--shadow);
+}
+@media (max-width: 760px) {
+  #location { max-width: calc(100% - 60px); }
+}
+
+.city-photo { object-position: center 42%; }
+.city-photo[src$="petersburg.jpg"] { object-position: center top; }
+.city-photo[src$="moscow.png"] { object-position: 72% 54%; }
+.city-photo[src$="kazan.png"] { object-position: 40% 15%; }
+.city-photo[src$="ekaterinburg.png"] { object-position: 70% 12%; }
+.city-photo[src$="novosibirsk.png"] { object-position: center 58%; }
+.city-photo[src$="sochi.png"] { object-position: center 30%; }
+
+@media (max-width: 560px) {
+  .overview:has(.city-photo[hidden]) { padding-top: 24px; }
+  .city-photo { mask-image: linear-gradient(black 23%, #0003 55%, transparent); }
+}

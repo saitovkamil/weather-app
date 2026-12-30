@@ -1,4 +1,17 @@
-const city = { name: 'Санкт-Петербург', latitude: 59.9386, longitude: 30.3141 };
+const cities = [
+  { name: 'Санкт-Петербург', latitude: 59.9386, longitude: 30.3141, photo: 'petersburg.jpg' },
+  { name: 'Москва', latitude: 55.7558, longitude: 37.6173, photo: 'moscow.png' },
+  { name: 'Казань', latitude: 55.7961, longitude: 49.1064, photo: 'kazan.png' },
+  { name: 'Екатеринбург', latitude: 56.8389, longitude: 60.6057, photo: 'ekaterinburg.png' },
+  { name: 'Новосибирск', latitude: 55.0302, longitude: 82.9204, photo: 'novosibirsk.png' },
+  { name: 'Сочи', latitude: 43.5855, longitude: 39.7231, photo: 'sochi.png' }
+];
+let city;
+const form = document.querySelector('#city-form');
+const input = document.querySelector('#city');
+const cityError = document.querySelector('#city-error');
+const picker = document.querySelector('#add-city');
+const suggestions = document.querySelector('#suggestions');
 const refresh = document.querySelector('#refresh');
 const statusText = document.querySelector('#status');
 const errorText = document.querySelector('#weather-error');
@@ -71,26 +84,94 @@ function showWeather(place, { current, daily }) {
 }
 
 async function loadWeather() {
+  const place = city;
+  if (!place) return;
   refresh.disabled = true;
   errorText.hidden = true;
   statusText.textContent = 'Загружаем прогноз…';
   try {
-    const data = await getWeather(city);
-    showWeather(city, data);
+    const data = await getWeather(place);
+    if (place !== city) return;
+    showWeather(place, data);
     weather.hidden = false;
     statusText.textContent = 'Обновлено в ' + new Date().toLocaleTimeString('ru-RU', {
       hour: '2-digit', minute: '2-digit'
     });
   } catch {
+    if (place !== city) return;
     statusText.textContent = '';
     errorText.textContent = weather.hidden
       ? 'Не удалось загрузить прогноз. Нажмите «Обновить», чтобы попробовать снова.'
       : 'Не удалось обновить прогноз. Показаны предыдущие данные.';
     errorText.hidden = false;
   } finally {
-    refresh.disabled = false;
+    if (place === city) refresh.disabled = false;
   }
 }
 
+function updatePhoto(place) {
+  const photo = document.querySelector('#city-photo');
+  const nearby = cities.find(item => {
+    const dy = (item.latitude - place.latitude) * 111;
+    const dx = (item.longitude - place.longitude) * 111 * Math.cos(place.latitude * Math.PI / 180);
+    return Math.hypot(dx, dy) < 25;
+  });
+  const file = place.photo || nearby?.photo;
+  photo.hidden = !file;
+  if (file) photo.src = 'images/' + file;
+  else photo.removeAttribute('src');
+}
+
+function choosePlace(place) {
+  city = { ...place };
+  updatePhoto(city);
+  document.querySelector('#location').options[0].textContent = city.name;
+  picker.open = false;
+  cityError.hidden = true;
+  input.value = '';
+  weather.hidden = true;
+  loadWeather();
+}
+
+for (const place of cities) {
+  suggestions.append(new Option(place.name, place.name));
+}
+
+input.addEventListener('input', () => {
+  cityError.hidden = true;
+});
+
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const name = input.value.trim().toLowerCase();
+  const place = cities.find(item => item.name.toLowerCase() === name);
+  if (!place) {
+    cityError.textContent = 'Выберите город из списка подсказок.';
+    cityError.hidden = false;
+    return;
+  }
+  choosePlace(place);
+});
+
+function manualEntry() {
+  if (city) return;
+  statusText.textContent = 'Геолокация недоступна. Выберите город вручную.';
+  picker.open = true;
+  input.focus();
+}
+
+function locate() {
+  if (!navigator.geolocation) return manualEntry();
+  statusText.textContent = 'Определяем местоположение…';
+  navigator.geolocation.getCurrentPosition(({ coords }) => {
+    if (city) return;
+    choosePlace({
+      name: 'Текущее местоположение',
+      latitude: Number(coords.latitude.toFixed(2)),
+      longitude: Number(coords.longitude.toFixed(2))
+    });
+  }, manualEntry, { timeout: 10000 });
+}
+
 refresh.addEventListener('click', loadWeather);
-loadWeather();
+locate();

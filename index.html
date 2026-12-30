@@ -18,22 +18,18 @@
     <section class="locations" aria-label="Мои города">
       <label for="location">Место</label>
       <select id="location" disabled>
-        <option>Санкт-Петербург</option>
+        <option>Город не выбран</option>
       </select>
 
       <details id="add-city">
-        <summary>Добавить город</summary>
+        <summary>Выбрать город</summary>
         <form id="city-form">
           <label for="city">Название города</label>
           <input id="city" name="city" type="search" list="suggestions"
                  placeholder="Например, Казань" autocomplete="off"
                  aria-describedby="city-error" required>
-          <datalist id="suggestions">
-            <option value="Москва"></option>
-            <option value="Казань"></option>
-            <option value="Екатеринбург"></option>
-          </datalist>
-          <button type="submit" disabled>Добавить</button>
+          <datalist id="suggestions"></datalist>
+          <button type="submit">Показать</button>
           <p id="city-error" role="alert" hidden></p>
         </form>
       </details>
@@ -44,7 +40,7 @@
 
     <section hidden id="weather" aria-labelledby="city-name">
       <div class="overview">
-        <img class="city-photo" src="images/petersburg.jpg" alt="">
+        <img id="city-photo" class="city-photo" hidden alt="">
         <h2 id="city-name"></h2>
         <p class="current">
           <strong id="temperature"></strong>
